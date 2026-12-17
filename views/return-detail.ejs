@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ja">
+    <head>
+        <meta charset="UTF-8" />
+        <title>質問詳細へ | 学び共有プラットフォーム</title>
+    </head>
+    <body>
+        <form action="/question/detail#detail" method="POST">
+            <input type="hidden" name="id" value="<%= id %>" />
+            <button type="submit">質問詳細へ戻る</button>
+        </form>
+        <script>document.forms[0].submit();</script>
+    </body>
+</html>

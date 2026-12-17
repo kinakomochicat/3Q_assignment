@@ -1,0 +1,13 @@
+<% if(user && user.id === q.userId) { %>
+<div class="actions">
+    <form data-editor action="/question/edit" method="POST">
+        <input type="hidden" name="id" value="<%= q.id %>" />
+        <button type="submit" class="icon edit" aria-label="質問を編集" title="質問を編集"></button>
+    </form>
+
+    <form action="/question/delete" method="POST" onsubmit="return confirm('質問とすべての回答を削除しますか？')">
+        <input type="hidden" name="id" value="<%= q.id %>" />
+        <button type="submit" class="icon delete" aria-label="質問を削除" title="質問を削除"></button>
+    </form>
+</div>
+<% } %>

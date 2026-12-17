@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title><%= title %> | 学び共有プラットフォーム</title>
+        <link rel='stylesheet' href='/stylesheets/style.css' />
+    </head>
+    <body>
+        <header>
+            <a href="/">学び共有プラットフォーム</a>
+        </header>
+
+        <main class="editor">
+            <h1 id="editor-title"><%= title %></h1>
+
+            <% let action = '/question/create'; %>
+            <% if(mode === 'answer') action = '/answer/save'; %>
+            <% if(mode === 'edit') action = '/question/update'; %>
+
+            <form action="<%= action %>" method="POST"
+                  onsubmit="for (const field of this.querySelectorAll('input[required], textarea[required]')) {
+                      field.value = field.value.trim();
+                  }
+                  return this.reportValidity();">
+                <% if(question) { %>
+                    <input type="hidden" name="id" value="<%= question.id %>" />
+                <% } %>
+                <% if(mode === 'answer') { %>
+                    <h2><%= question.q_title %></h2>
+                    <p><%= question.q_content %></p>
+                    <label>回答者名：<input type="text" name="a_name" value="<%= user.name %>" required /></label>
+                    <label>回答内容：<textarea name="a_content" required></textarea></label>
+                <% } else { %>
+                    <% if(mode === 'create') { %>
+                        <label>投稿者名：<input type="text" name="q_name" value="<%= user.name %>" required /></label>
+                    <% } %>
+                    <label>タイトル：<input type="text" name="q_title" value="<%= question ? question.q_title : '' %>" required /></label>
+                    <label>カテゴリ：
+                        <select name="q_category" required>
+                            <option value="" disabled <%= question ? '' : 'selected' %>>カテゴリを選んでください</option>
+                            <% for(let id in categories) { %>
+                                <option value="<%= id %>" <%= question && question.q_category === Number(id) ? 'selected' : '' %>><%= categories[id] %></option>
+                            <% } %>
+                        </select>
+                    </label>
+                    <label>質問内容：<textarea name="q_content" required><%= question ? question.q_content : '' %></textarea></label>
+                <% } %>
+                <div class="row">
+                    <% if(question) { %>
+                        <button data-cancel type="submit" form="cancel-edit">キャンセル</button>
+                    <% } else { %>
+                        <a data-cancel href="/">キャンセル</a>
+                    <% } %>
+                    <button type="submit" class="<%= mode === 'answer' ? 'answer-action' : '' %>"><%= mode === 'edit' ? '保存する' : '投稿する' %></button>
+                </div>
+            </form>
+            <% if(question) { %>
+                <form id="cancel-edit" action="/question/detail#detail" method="POST" hidden>
+                    <input type="hidden" name="id" value="<%= question.id %>" />
+                </form>
+            <% } %>
+        </main>
+
+    </body>
+</html>

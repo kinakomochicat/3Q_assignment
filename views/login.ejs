@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ログイン | 学び共有プラットフォーム</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
+  </head>
+  <body>
+    <header><a href="/">学び共有プラットフォーム</a></header>
+    <main class="editor">
+      <h1>ログイン</h1>
+      <form action="/login" method="POST">
+        <label>ユーザー名<input name="name" maxlength="32" autocomplete="username" required /></label>
+        <label>パスワード（8文字以上）<input type="password" name="password" minlength="8" maxlength="128" autocomplete="current-password" required /></label>
+        <div class="row">
+          <button type="submit">ログイン</button>
+          <button type="submit" formaction="/register" class="secondary">この内容で新規登録</button>
+        </div>
+      </form>
+      <a href="/">質問一覧へ</a>
+    </main>
+  </body>
+</html>

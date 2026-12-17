@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>通知 | 学び共有プラットフォーム</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
+  </head>
+  <body>
+    <header><a href="/">学び共有プラットフォーム</a></header>
+    <main class="editor">
+      <h1>通知 <small>未読 <%= unread %>件</small></h1>
+      <a href="/">質問一覧へ</a>
+      <% for(let i = 0; i < notifications.length; i++) { %>
+        <% const notice = notifications[i]; %>
+        <article>
+          <small><%= notice.read ? '既読' : '未読' %> ・ <%= notice.answer.a_name %>さんから回答が届きました</small>
+          <h2><%= notice.answer.question.q_title %></h2>
+          <form class="row" action="/notifications/read" method="POST">
+            <input type="hidden" name="id" value="<%= notice.answerId %>" />
+            <button name="read" value="open">質問を開く</button>
+            <button class="secondary" name="read" value="<%= !notice.read %>"><%= notice.read ? '未読' : '既読' %>にする</button>
+          </form>
+        </article>
+      <% } %>
+      <% if(!notifications.length) { %><p>通知はありません。</p><% } %>
+    </main>
+  </body>
+</html>

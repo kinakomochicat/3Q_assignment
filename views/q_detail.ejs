@@ -1,0 +1,63 @@
+<aside id="detail">
+    <div class="row">
+        <span><%= categories[question.q_category] %></span>
+        <form action="/search" method="POST">
+            <%- include('filters') %>
+            <button class="detail-close" type="submit" aria-label="詳細を閉じる" title="閉じる">
+                <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M6 6L26 26 M26 6L6 26" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <div class="row">
+        <strong class="state"><%= question.solved ? '解決済み' : '未解決' %></strong>
+        <% if(user && user.id === question.userId) { %>
+        <form action="/question/status" method="POST">
+            <input type="hidden" name="id" value="<%= question.id %>" />
+            <button class="secondary" name="solved" value="<%= !question.solved %>"><%= question.solved ? '未解決に戻す' : '解決済みにする' %></button>
+        </form>
+        <% } %>
+    </div>
+    <h2><%= question.q_title %></h2>
+    <small>質問者　<%= question.q_name %></small>
+    <p><%= question.q_content %></p>
+    <%- include('actions', { q: question }) %>
+
+    <div class="row">
+        <h2>回答 <%= question.answers.length %>件</h2>
+    </div>
+    <% for(let i = 0; i < question.answers.length; i++) { %>
+    <% const answer = question.answers[i]; %>
+    <section>
+        <% if(question.bestId === answer.id) { %>
+            <strong class="best">★ ベストアンサー</strong>
+        <% } %>
+        <strong><%= question.answers[i].a_name %></strong>
+        <p><%= question.answers[i].a_content %></p>
+        <div class="answer-tools">
+        <% if(user) { %>
+            <form action="/answer/like" method="POST">
+                <input type="hidden" name="id" value="<%= answer.id %>" />
+                <button class="secondary" name="like" value="<%= !answer.likes.length %>" aria-pressed="<%= !!answer.likes.length %>"><%= answer.likes.length ? '♥ いいねを取消' : '♡ いいね' %> <%= answer._count.likes %></button>
+            </form>
+            <% if(user.id === question.userId && question.bestId !== answer.id) { %>
+            <form action="/question/best" method="POST">
+                <input type="hidden" name="id" value="<%= question.id %>" />
+                <button name="answerId" value="<%= answer.id %>">ベストアンサーに選ぶ</button>
+            </form>
+            <% } %>
+        <% } else { %>
+            <a href="/login">♡ いいね <%= answer._count.likes %></a>
+        <% } %>
+        <% if(user && user.id === answer.userId) { %>
+        <form action="/answer/delete" method="POST" onsubmit="return confirm('回答を削除しますか？')">
+            <input type="hidden" name="id" value="<%= question.answers[i].id %>" />
+            <button type="submit" class="icon delete" aria-label="回答を削除" title="回答を削除"></button>
+        </form>
+        <% } %>
+        </div>
+    </section>
+    <% } %>
+</aside>

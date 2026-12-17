@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= question ? question.q_title : '質問一覧' %> | 学び共有プラットフォーム</title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+  </head>
+  <body>
+    <header>
+      <a href="/">学び共有プラットフォーム</a>
+      <form class="search" action="/search" method="POST">
+        <input type="search" name="keyword" value="<%= keyword %>" placeholder="タイトル・本文を検索" aria-label="キーワード" />
+        <button type="submit" name="category" value="<%= category %>">検索</button>
+        <% if(keyword || category || status || sort === 'answers') { %>
+          <a href="/">解除</a>
+        <% } %>
+
+        <div class="category-filters" role="group" aria-label="カテゴリで絞り込み">
+          <button type="submit" name="category" value="" aria-pressed="<%= category === '' %>">すべて</button>
+          <% for(let id in categories) { %>
+            <button type="submit" name="category" value="<%= id %>" aria-pressed="<%= category === id %>"><%= categories[id] %></button>
+          <% } %>
+          <select name="status" aria-label="解決状態" onchange="this.form.requestSubmit(this.form.querySelector('button'))">
+            <option value="">すべての状態</option>
+            <option value="open" <%= status === 'open' ? 'selected' : '' %>>未解決</option>
+            <option value="solved" <%= status === 'solved' ? 'selected' : '' %>>解決済み</option>
+          </select>
+          <select name="sort" aria-label="並び順" onchange="this.form.requestSubmit(this.form.querySelector('button'))">
+            <option value="new">新着順</option>
+            <option value="answers" <%= sort === 'answers' ? 'selected' : '' %>>回答が多い順</option>
+          </select>
+        </div>
+      </form>
+      <nav>
+        <% if(user) { %>
+          <strong><%= user.name %></strong>
+          <a href="/notifications">通知（未読 <%= unread %>）</a>
+          <form action="/logout" method="POST"><button>ログアウト</button></form>
+        <% } else { %>
+          <a href="/login">ログイン・新規登録</a>
+        <% } %>
+      </nav>
+    </header>
+
+    <main class="questions">
+      <div class="<%= question ? 'split' : '' %>">
+        <section>
+          <div class="row">
+            <h1><%= keyword ? '検索結果' : '質問一覧' %> <small><%= total %>件</small></h1>
+          </div>
+
+          <% for(let j = 0; j < groups.length; j++) { %>
+            <% const questions = groups[j].questions; %>
+            <% if(keyword && total > 0) { %>
+              <h2 class="match-title"><%= groups[j].title %> <small><%= questions.length %>件</small></h2>
+            <% } %>
+            <div class="cards">
+              <% for(let i = 0; i < questions.length; i++) { %>
+              <article class="<%= question && question.id === questions[i].id ? 'active' : '' %>">
+                <form class="card" action="/question/detail#detail" method="POST">
+                  <input type="hidden" name="id" value="<%= questions[i].id %>" />
+                  <%- include('filters') %>
+                  <span><%= categories[questions[i].q_category] %></span>
+                  <small class="state"><%= questions[i].solved ? '解決済み' : '未解決' %></small>
+                  <% if(questions[i].matchesBoth) { %>
+                    <small>本文にも一致</small>
+                  <% } %>
+                  <h2>
+                    <button type="submit"><%= questions[i].q_title %></button>
+                  </h2>
+                  <small><%= questions[i].q_name %> ・ 回答 <%= questions[i]._count.answers %>件</small>
+                </form>
+                <%- include('actions', { q: questions[i] }) %>
+              </article>
+              <% } %>
+            </div>
+          <% } %>
+
+          <% if(total === 0) { %>
+            <p>該当する質問はありません。</p>
+          <% } %>
+        </section>
+        <% if(question) { %>
+          <%- include('q_detail') %>
+        <% } %>
+      </div>
+    </main>
+
+    <% const actionLabel = question ? '回答する' : '質問する'; %>
+    <% if(user) { %>
+    <form data-editor action="<%= question ? '/answer/create' : '/question/create' %>" method="<%= question ? 'POST' : 'GET' %>">
+      <% if(question) { %>
+        <input type="hidden" name="id" value="<%= question.id %>" />
+      <% } %>
+      <button type="submit" class="button ask<%= question ? ' answer-action' : '' %>" aria-label="<%= actionLabel %>" title="<%= actionLabel %>">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 5V35 M5 20H35" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      </button>
+    </form>
+
+    <% } else { %>
+      <a class="button ask" href="/login" aria-label="ログインして投稿" title="ログインして投稿">＋</a>
+    <% } %>
+    <dialog id="editor-dialog" aria-labelledby="editor-title"></dialog>
+    <script src="/javascripts/editor.js"></script>
+    <% if(question) { %>
+      <script src="/javascripts/detail.js"></script>
+    <% } %>
+  </body>
+</html>
