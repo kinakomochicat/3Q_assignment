@@ -34,13 +34,17 @@
         <% if(question.bestId === answer.id) { %>
             <strong class="best">★ ベストアンサー</strong>
         <% } %>
-        <strong><%= question.answers[i].a_name %></strong>
-        <p><%= question.answers[i].a_content %></p>
+        <strong><%= answer.a_name %></strong>
+        <p><%= answer.a_content %></p>
         <div class="answer-tools">
         <% if(user) { %>
             <form action="/answer/like" method="POST">
                 <input type="hidden" name="id" value="<%= answer.id %>" />
-                <button class="secondary" name="like" value="<%= !answer.likes.length %>" aria-pressed="<%= !!answer.likes.length %>"><%= answer.likes.length ? '♥ いいねを取消' : '♡ いいね' %> <%= answer._count.likes %></button>
+                <% if(answer.likes.length > 0) { %>
+                    <button class="secondary" name="like" value="false" aria-pressed="true">♥ いいねを取消 <%= answer._count.likes %></button>
+                <% } else { %>
+                    <button class="secondary" name="like" value="true" aria-pressed="false">♡ いいね <%= answer._count.likes %></button>
+                <% } %>
             </form>
             <% if(user.id === question.userId && question.bestId !== answer.id) { %>
             <form action="/question/best" method="POST">
@@ -53,7 +57,7 @@
         <% } %>
         <% if(user && user.id === answer.userId) { %>
         <form action="/answer/delete" method="POST" onsubmit="return confirm('回答を削除しますか？')">
-            <input type="hidden" name="id" value="<%= question.answers[i].id %>" />
+            <input type="hidden" name="id" value="<%= answer.id %>" />
             <button type="submit" class="icon delete" aria-label="回答を削除" title="回答を削除"></button>
         </form>
         <% } %>

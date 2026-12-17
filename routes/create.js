@@ -2,7 +2,7 @@ const router = require('express').Router();
 const createError = require('http-errors');
 
 router.get('/question/create', function(req, res) {
-    res.render('create', { title: '質問を投稿', mode: 'create', question: null });
+    res.render('create', { title: '質問を投稿', mode: 'create', question: { q_title: '', q_content: '' } });
 });
 
 router.post('/question/create', async function(req, res) {

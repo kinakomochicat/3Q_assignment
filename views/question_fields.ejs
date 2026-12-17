@@ -1,0 +1,12 @@
+<label>タイトル：<input type="text" name="q_title" value="<%= question.q_title %>" required /></label>
+
+<label>カテゴリ：
+    <select name="q_category" required>
+        <option value="" disabled <%= question.id ? '' : 'selected' %>>カテゴリを選んでください</option>
+        <% for(let id in categories) { %>
+        <option value="<%= id %>" <%= question.q_category === Number(id) ? 'selected' : '' %>><%= categories[id] %></option>
+        <% } %>
+    </select>
+</label>
+
+<label>質問内容：<textarea name="q_content" required><%= question.q_content %></textarea></label>
