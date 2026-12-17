@@ -5,11 +5,11 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 
-const { PrismaClient } = require('./generated/prisma');
+const prisma = require('./lib/prisma');
 var indexRouter = require('./routes/index');
 
 var app = express();
-app.set('prisma', new PrismaClient());
+app.set('prisma', prisma);
 app.locals.categories = { 1: '授業', 2: '課外活動', 3: 'その他' };
 
 // view engine setup
